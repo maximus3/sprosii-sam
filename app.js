@@ -95,26 +95,94 @@ function parseLink(hash) {
   }
 }
 
+const shorten = $("#shorten");
+const shortNote = $("#shortNote");
+const privacyNote = shortNote.textContent;
+let fullUrl = "";
+let shortUrl = "";
+let pending;
+
+function displayLink(url) {
+  const isShort = url === shortUrl;
+  urlField.value = url;
+  $("#copyLink span").textContent = "Скопировать ссылку";
+  $("#shorten span").textContent = isShort ? "Вернуть длинную" :
+    shortUrl ? "Показать короткую" : "Сократить ссылку";
+  shortNote.classList.remove("error");
+  shortNote.textContent = shortUrl ? "Короткая ссылка создана через clck.ru." : privacyNote;
+}
+
+function cancelShortening() {
+  pending?.abort();
+  pending = null;
+  shorten.disabled = false;
+}
+result.addEventListener("close", cancelShortening);
+
+shorten.onclick = async () => {
+  if (shortUrl) {
+    displayLink(urlField.value === fullUrl ? shortUrl : fullUrl);
+    return;
+  }
+  const controller = new AbortController();
+  pending = controller;
+  const timeout = setTimeout(() => controller.abort(), 10000);
+  shorten.disabled = true;
+  $("#shorten span").textContent = "Сокращаю…";
+  shortNote.classList.remove("error");
+  shortNote.textContent = privacyNote;
+  try {
+    const endpoint = new URL("https://clck.ru/--");
+    endpoint.searchParams.set("url", fullUrl);
+    const response = await fetch(endpoint, {
+      signal: controller.signal, credentials: "omit", redirect: "error", cache: "no-store"
+    });
+    if (!response.ok) throw new Error("Shortener unavailable");
+    const link = (await response.text()).trim();
+    if (!/^https:\/\/clck\.ru\/[A-Za-z0-9_-]+$/.test(link)) throw new Error("Invalid short link");
+    if (pending !== controller) return;
+    shortUrl = link;
+    displayLink(shortUrl);
+    urlField.select();
+  } catch {
+    if (pending !== controller) return;
+    $("#shorten span").textContent = "Попробовать ещё раз";
+    shortNote.classList.add("error");
+    shortNote.textContent = "Не удалось сократить ссылку. Длинную по-прежнему можно скопировать.";
+  } finally {
+    clearTimeout(timeout);
+    if (pending === controller) {
+      pending = null;
+      shorten.disabled = false;
+    }
+  }
+};
+
 form.onsubmit = event => {
   event.preventDefault();
   const link = new URL(location.href);
   link.search = "";
   link.hash = form.elements.ai.value + "/" + encode(question.value.trim());
-  urlField.value = link.href;
-  $("#copyLink span").textContent = "Скопировать ссылку";
+  cancelShortening();
+  if (link.href !== fullUrl) shortUrl = "";
+  fullUrl = link.href;
+  displayLink(fullUrl);
   result.showModal();
   urlField.select();
 };
 urlField.onclick = () => urlField.select();
 $("#copyLink").onclick = async () => {
+  const value = urlField.value;
   let copied = false;
   try {
-    await navigator.clipboard.writeText(urlField.value);
+    await navigator.clipboard.writeText(value);
     copied = true;
   } catch {
+    if (urlField.value !== value) return;
     urlField.select();
     copied = document.execCommand("copy");
   }
+  if (urlField.value !== value) return;
   $("#copyLink span").textContent = copied ? "Скопировано!" : "Выделено — скопируй вручную";
 };
 
