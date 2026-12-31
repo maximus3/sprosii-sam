@@ -12,6 +12,8 @@
 
 Из папки проекта выполни `python3 -m http.server 8000 --bind 127.0.0.1` и открой [localhost](http://127.0.0.1:8000/). Сборка и ключи API не нужны.
 
-## Ресурсы
+## Лицензия
 
-Шрифты Manrope и Unbounded распространяются по SIL OFL. Иконки OpenAI, Perplexity и Claude взяты из [Lobe Icons](https://github.com/lobehub/lobe-icons) по лицензии MIT. Тексты лицензий лежат в `assets`. Названия и логотипы принадлежат владельцам соответствующих сервисов.
+Код и оригинальные иллюстрации проекта распространяются по [лицензии MIT](LICENSE).
+
+Шрифты [Manrope](assets/manrope-license.txt) и [Unbounded](assets/unbounded-license.txt) распространяются по SIL OFL. Иконки OpenAI, Perplexity и Claude взяты из [Lobe Icons](https://github.com/lobehub/lobe-icons) по [лицензии MIT](assets/icons-license.txt). Названия и логотипы принадлежат владельцам соответствующих сервисов.
