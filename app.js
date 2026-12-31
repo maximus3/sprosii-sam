@@ -250,7 +250,7 @@ function play(key, text, isPreview) {
   let previousCount = -1;
   let stage = -1;
   const captions = [
-    "Открываешь " + service.name,
+    "Открываешь сайт " + service.name,
     "Нажимаешь на поле ввода",
     "Вводишь свой вопрос…",
     "Жмёшь на стрелку",
@@ -268,11 +268,12 @@ function play(key, text, isPreview) {
     const from = sending ? input : start;
     const to = sending ? end : input;
     const t = Math.max(0, Math.min(1, (elapsed - (sending ? typingEnd + 180 : 810)) / 1120));
-    const mix = t * t * (3 - 2 * t);
+    // Reduced motion keeps the full tutorial, but snaps to each target.
+    const mix = reduced.matches ? Math.round(t) : t * t * (3 - 2 * t);
     const x = from[0] + (to[0] - from[0]) * mix;
     const y = from[1] + (to[1] - from[1]) * mix + Math.sin(mix * Math.PI) * (sending ? 35 : -27);
     const click = Math.min(Math.abs(elapsed - 1980), Math.abs(elapsed - clickTime));
-    mouse.style.transform = "translate(" + x + "px," + y + "px) scale(" + (click < 90 ? .8 : 1) + ")";
+    mouse.style.transform = "translate(" + x + "px," + y + "px) scale(" + (!reduced.matches && click < 90 ? .8 : 1) + ")";
     mouse.classList.toggle("click", click < 270);
   }
 
@@ -294,7 +295,7 @@ function play(key, text, isPreview) {
     }
     composer.classList.toggle("focused", elapsed >= 1980 && elapsed < clickTime);
     $("#progress").style.transform = "scaleX(" + elapsed / duration + ")";
-    if (!reduced.matches) placeCursor();
+    placeCursor();
   }
 
   function tick(now) {
@@ -321,7 +322,6 @@ function play(key, text, isPreview) {
     lastTime = null;
     if (!paused) frameId = requestAnimationFrame(tick);
   };
-  if (reduced.matches) elapsed = clickTime;
   render();
   frameId = requestAnimationFrame(tick);
 }
