@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9ff">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Покажи другу, как задать вопрос нейросети. Курсор всё сделает за него.">
+  <title>СпросИИ сам — давай я спрошу за тебя</title>
+  <link rel="icon" href="assets/bot.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.5 12 14m0 3h.01"/></symbol>
+    <symbol id="dice" viewBox="0 0 24 24"><g transform="rotate(-16 12 12)"><rect x="3" y="3" width="18" height="18" rx="4"/><path stroke-width="2.8" d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01"/></g></symbol>
+    <symbol id="link" viewBox="0 0 24 24"><path d="M10 13.8a5 5 0 0 0 7.3.2l3-3a5 5 0 0 0-7.1-7.1l-1.6 1.6M14 10.2a5 5 0 0 0-7.3-.2l-3 3a5 5 0 0 0 7.1 7.1l1.6-1.6"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M5 4.7Q5 2 7.5 3.5L20 11Q21.7 12 20 13L7.5 20.5Q5 22 5 19.3Z"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 5V4Q16 3 14 3H5Q3 3 3 5V14Q3 16 5 16"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+    <symbol id="star" viewBox="0 0 52 56"><path stroke="#1b1824" stroke-linejoin="round" stroke-width="3.3" d="M26 2Q29 23 50 28Q29 31 26 54Q22 32 2 28Q22 24 26 2Z"/></symbol>
+    <symbol id="up" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
+  </svg>
+
+  <header>
+    <a class="brand" href="./"><img src="assets/bot.svg" alt="" width="42" height="42"><span>Спрос<b>ИИ</b> сам</span></a>
+    <button id="info" class="plain"><svg><use href="#help"/></svg>Как это работает?</button>
+  </header>
+
+  <main id="editor">
+    <h1>Давай я спрошу <span>за тебя<svg viewBox="0 0 260 19" preserveAspectRatio="none" aria-hidden="true"><path d="M5 15Q110 -5 255 10" stroke="currentColor" fill="none" stroke-width="7" stroke-linecap="round"/></svg></span></h1>
+    <p class="subtitle">Создай ссылку и покажи другу, как задать вопрос нейросети</p>
+
+    <div class="frame">
+      <div class="art" aria-hidden="true">
+        <img class="friend" src="assets/friend.svg" alt="">
+        <img class="hand" src="assets/hand.svg" alt="">
+        <img class="pointer" src="assets/pointer.svg" alt="">
+        <svg class="star s1"><use href="#star"/></svg>
+        <svg class="star s2"><use href="#star"/></svg>
+        <svg class="star s3"><use href="#star"/></svg>
+        <svg class="star s4"><use href="#star"/></svg>
+      </div>
+      <form class="panel" id="generator">
+        <div class="row">
+          <label for="question">Твой вопрос</label>
+          <button type="button" class="plain" id="random"><svg><use href="#dice"/></svg>Случайный вопрос</button>
+        </div>
+        <div class="field">
+          <textarea id="question" maxlength="500" required placeholder="Например, почему коты так любят коробки?"></textarea>
+          <small id="count">0 / 500</small>
+        </div>
+        <fieldset>
+          <legend>Кого спросим?</legend>
+          <div class="choices" id="choices"></div>
+        </fieldset>
+        <div class="actions">
+          <button class="btn primary"><svg><use href="#link"/></svg>Создать ссылку</button>
+          <button class="btn" type="button" id="preview"><svg><use href="#play"/></svg>Предпросмотр</button>
+        </div>
+      </form>
+    </div>
+    <noscript>Для генерации ссылки и анимации включи JavaScript.</noscript>
+    <p class="error" role="alert" hidden>Не удалось прочитать ссылку. Проверь, что она скопирована целиком.</p>
+  </main>
+
+  <main id="demo" hidden>
+    <div class="caption" role="status"></div>
+    <section class="browser panel" aria-label="Анимация">
+      <div class="bar"><i></i><i></i><i></i><span id="host"></span></div>
+      <div class="screen">
+        <div class="service"><img alt="" id="serviceIcon"><span id="serviceName"></span></div>
+        <h2 id="greeting"></h2>
+        <div class="composer">
+          <div class="text"><span id="typed"></span><span id="hint"></span></div>
+          <div class="toolbar"><span>＋</span><span id="send"><svg><use href="#up"/></svg></span></div>
+        </div>
+        <div id="mouse" aria-hidden="true">
+          <svg viewBox="0 0 32 38"><path fill="#18171c" stroke="white" stroke-width="2" stroke-linejoin="round" d="M2 2L29 21L17 22L24 34L17 37L10 24L2 32Z"/></svg>
+        </div>
+      </div>
+      <div class="track"><div id="progress"></div></div>
+    </section>
+    <div class="controls">
+      <button id="back" class="plain">Создать свою ссылку</button>
+      <button id="pause" class="plain">Пауза</button>
+      <a id="open" class="plain" rel="noreferrer">Перейти</a>
+    </div>
+    <p class="notice"></p>
+  </main>
+
+  <dialog id="about" class="panel">
+    <button class="close" aria-label="Закрыть"><svg><use href="#cross"/></svg></button>
+    <h2>Как это работает?</h2>
+    <ol>
+      <li>Введи вопрос и выбери нейросеть.</li>
+      <li>Нажми «Создать ссылку» и отправь её другу.</li>
+      <li>Друг увидит, как курсор набирает его вопрос. Затем откроется выбранная нейросеть.</li>
+    </ol>
+    <p>В предпросмотре перехода нет. Если поле пустое, покажем пример.</p>
+    <p>Текст вопроса доступен каждому, у кого есть ссылка. Не добавляй личные данные.</p>
+  </dialog>
+  <dialog id="result" class="panel">
+    <button class="close" aria-label="Закрыть"><svg><use href="#cross"/></svg></button>
+    <h2>Ссылка готова!</h2>
+    <p>Отправь её другу. Дальше курсор сам разберётся.</p>
+    <input id="url" aria-label="Ссылка на анимацию" readonly>
+    <button class="btn primary" id="copyLink"><svg><use href="#copy"/></svg><span role="status">Скопировать ссылку</span></button>
+    <button class="plain" id="watch"><svg><use href="#play"/></svg>Предпросмотр</button>
+  </dialog>
+</body>
+</html>
